@@ -5,6 +5,7 @@ class CashRegister:
     """
 
     def __init__(self, discount=0):
+        # Initialize private attribute and validate via the discount setter
         self._discount = 0
         self.discount = discount
         self.total = 0
@@ -35,9 +36,11 @@ class CashRegister:
         line_total = price * quantity
         self.total += line_total
 
+        # Add the item name to the items list for each unit purchased
         for _ in range(quantity):
             self.items.append(item)
 
+        # Record transaction details as a dictionary for future voiding/auditing
         self.previous_transactions.append({
             "item": item,
             "price": price,
@@ -46,16 +49,16 @@ class CashRegister:
 
     def apply_discount(self):
         """
-        Applies the current discount percentage to the total price.
-        Note: Follows lab specification to also pop the last transaction
-        and adjust items/price if transactions exist.
+        Applies the current discount percentage to the total if a discount is set.
+        Prints a warning if discount is 0, or prints the updated total after applying.
         """
-        if not self.previous_transactions:
+        if self.discount == 0:
             print("There is no discount to apply.")
             return
 
-        discount_amount = self.total * (self.discount / 100)
-        self.total -= discount_amount
+        self.total = self.total - (self.total * (self.discount / 100))
+        formatted_total = int(self.total) if isinstance(self.total, float) and self.total.is_integer() else self.total
+        print(f"After the discount, the total comes to ${formatted_total}.")
 
     def void_last_transaction(self):
         """
@@ -66,11 +69,14 @@ class CashRegister:
             print("There is no transaction to void.")
             return
 
+        # Remove and retrieve the most recent transaction
         last_tx = self.previous_transactions.pop()
         tx_total = last_tx["price"] * last_tx["quantity"]
 
+        # Subtract the voided transaction amount from the running total
         self.total -= tx_total
 
+        # Remove the corresponding quantity of the item from the items list
         for _ in range(last_tx["quantity"]):
             if last_tx["item"] in self.items:
                 self.items.remove(last_tx["item"])
